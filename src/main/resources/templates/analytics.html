@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - URL Shortener Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-color: #28a745;
+            --info-color: #17a2b8;
+            --warning-color: #ffc107;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
+        }
+        
+        .navbar {
+            background: var(--primary-gradient) !important;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+        
+        .nav-link:hover {
+            color: white !important;
+        }
+        
+        .analytics-header {
+            background: white;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .url-info-card {
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .url-info h3 {
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .url-details {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .stats-grid {
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .icon-primary { color: #667eea; }
+        .icon-success { color: var(--success-color); }
+        .icon-info { color: var(--info-color); }
+        .icon-warning { color: var(--warning-color); }
+        
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        
+        .chart-title {
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #495057;
+        }
+        
+        .recent-clicks {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .click-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f8f9fa;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+        
+        .click-item:last-child {
+            border-bottom: none;
+        }
+        
+        .click-info {
+            flex-grow: 1;
+        }
+        
+        .click-time {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .click-details {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 8px;
+            padding: 8px 16px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+        
+        .qr-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .qr-code {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 6px;
+            padding: 5px 10px;
+            margin-left: 10px;
+            transition: all 0.2s ease;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-link"></i> URL Shortener Pro
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">
+                    <i class="fas fa-plus"></i> Create New
+                </a>
+                <a class="nav-link" href="/dashboard">
+                    <i class="fas fa-chart-bar"></i> Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Analytics Header -->
+    <div class="analytics-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="page-title">Analytics</h1>
+                    <p class="page-subtitle">Detailed insights for your shortened URL</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/dashboard" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- URL Information Card -->
+        <div class="url-info-card">
+            <div class="row">
+                <div class="col-md-8">
+                    <h3><i class="fas fa-link"></i> URL Information</h3>
+                    <div class="mb-3">
+                        <strong>Short URL:</strong>
+                        <span th:text="${shortPublicUrl}"></span>
+                        <button class="copy-btn" th:data-short-url="${shortPublicUrl}" onclick="copyShortUrl(this)">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <div class="url-details">
+                        <div class="mb-2">
+                            <strong>Original URL:</strong><br>
+                            <span th:text="${shortUrl.originalUrl}" style="word-break: break-all;"></span>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <small><strong>Created:</strong></small><br>
+                                <small th:text="${#temporals.format(shortUrl.createdAt, 'MMM dd, yyyy HH:mm')}"></small>
+                            </div>
+                            <div class="col-md-4" th:if="${shortUrl.expiresAt != null}">
+                                <small><strong>Expires:</strong></small><br>
+                                <small th:text="${#temporals.format(shortUrl.expiresAt, 'MMM dd, yyyy HH:mm')}" 
+                                       th:classappend="${shortUrl.expired} ? 'text-warning' : ''"></small>
+                            </div>
+                            <div class="col-md-4">
+                                <small><strong>Status:</strong></small><br>
+                                <small>
+                                    <span th:if="${shortUrl.expired}" class="badge bg-warning">Expired</span>
+                                    <span th:unless="${shortUrl.expired}" 
+                                          th:class="${shortUrl.isActive} ? 'badge bg-success' : 'badge bg-secondary'"
+                                          th:text="${shortUrl.isActive} ? 'Active' : 'Inactive'"></span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="qr-section">
+                        <h6>QR Code</h6>
+                        <div class="qr-code">
+                            <img th:src="${qrCodeDataUrl}" alt="QR Code" style="width: 120px; height: 120px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row stats-grid">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon icon-primary">
+                        <i class="fas fa-mouse-pointer"></i>
+                    </div>
+                    <div class="stat-number" th:text="${analytics.totalClicks}">0</div>
+                    <div class="stat-label">Total Clicks</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon icon-success">
+                        <i class="fas fa-calendar-week"></i>
+                    </div>
+                    <div class="stat-number" th:text="${analytics.recentClicks}">0</div>
+                    <div class="stat-label">Last 7 Days</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon icon-info">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-number">
+                        <span th:if="${analytics.totalClicks > 0}" 
+                              th:text="${#numbers.formatDecimal((analytics.recentClicks * 100.0 / analytics.totalClicks), 1, 1)} + '%'">0%</span>
+                        <span th:unless="${analytics.totalClicks > 0}">0%</span>
+                    </div>
+                    <div class="stat-label">Recent Activity</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon icon-warning">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div class="stat-number" th:text="${#lists.size(analytics.countryClicks)}">0</div>
+                    <div class="stat-label">Countries</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="chart-card">
+                    <h5 class="chart-title">
+                        <i class="fas fa-chart-area"></i> Clicks Over Time (Last 30 Days)
+                    </h5>
+                    <canvas id="clicksChart" height="100"></canvas>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="chart-card">
+                    <h5 class="chart-title">
+                        <i class="fas fa-globe"></i> Top Countries
+                    </h5>
+                    <div th:if="${#lists.isEmpty(analytics.countryClicks)}" class="empty-state">
+                        <i class="fas fa-globe"></i>
+                        <p>No country data available</p>
+                    </div>
+                    <canvas th:unless="${#lists.isEmpty(analytics.countryClicks)}" id="countryChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Clicks -->
+        <div class="recent-clicks">
+            <h5 class="chart-title">
+                <i class="fas fa-history"></i> Recent Clicks
+                <span class="badge bg-secondary ms-2" th:text="${#lists.size(analytics.recentClickEvents)}">0</span>
+            </h5>
+            
+            <div th:if="${#lists.isEmpty(analytics.recentClickEvents)}" class="empty-state">
+                <i class="fas fa-mouse-pointer"></i>
+                <h6>No clicks yet</h6>
+                <p>When people start clicking your link, you'll see the activity here.</p>
+            </div>
+            
+            <div th:unless="${#lists.isEmpty(analytics.recentClickEvents)}">
+                <div class="click-item" th:each="click, iterStat : ${analytics.recentClickEvents}">
+                    <div class="click-info">
+                        <div class="click-time">
+                            <i class="fas fa-clock"></i>
+                            <span th:text="${#temporals.format(click.clickedAt, 'MMM dd, yyyy HH:mm:ss')}"></span>
+                        </div>
+                        <div class="click-details">
+                            <i class="fas fa-map-marker-alt"></i>
+                            IP: <span th:text="${click.ipAddress}"></span>
+                            <span th:if="${click.country != null and !#strings.isEmpty(click.country)}" th:text="' | ' + click.country"></span>
+                            <span th:if="${click.referer != null and !#strings.isEmpty(click.referer)}" th:text="' | Referer: ' + click.referer"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Copy Success Toast -->
+    <div id="copyToast" class="position-fixed top-0 end-0 p-3" style="z-index: 11">
+        <div class="toast" role="alert">
+            <div class="toast-header">
+                <i class="fas fa-check-circle text-success me-2"></i>
+                <strong class="me-auto">Success</strong>
+            </div>
+            <div class="toast-body">
+                URL copied to clipboard!
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:inline="javascript">
+        // Prepare data for charts
+        const dailyClicksData = /*[[${analytics.dailyClicks}]]*/ [];
+        const countryClicksData = /*[[${analytics.countryClicks}]]*/ [];
+        
+        // Clicks over time chart
+        const ctx = document.getElementById('clicksChart').getContext('2d');
+        const clicksChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: dailyClicksData.map(item => new Date(item[0]).toLocaleDateString()),
+                datasets: [{
+                    label: 'Clicks',
+                    data: dailyClicksData.map(item => item[1]),
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Country clicks chart (if data exists)
+        if (countryClicksData.length > 0) {
+            const countryCtx = document.getElementById('countryChart').getContext('2d');
+            const countryChart = new Chart(countryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: countryClicksData.slice(0, 5).map(item => item[0] || 'Unknown'),
+                    datasets: [{
+                        data: countryClicksData.slice(0, 5).map(item => item[1]),
+                        backgroundColor: [
+                            '#667eea',
+                            '#764ba2',
+                            '#f093fb',
+                            '#f5576c',
+                            '#4facfe'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Copy to clipboard function
+        function copyShortUrl(button) {
+            copyToClipboard(button.dataset.shortUrl);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                showCopyToast();
+            }).catch(function(err) {
+                console.error('Failed to copy:', err);
+            });
+        }
+        
+        function showCopyToast() {
+            const toastEl = document.querySelector('#copyToast .toast');
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    </script>
+</body>
+</html>

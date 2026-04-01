@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-bg: #1a1a2e;
+            --darker-bg: #16213e;
+            --light-text: #eee;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            color: var(--light-text);
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            color: #333;
+            margin-top: 50px;
+        }
+        
+        .hero-section {
+            text-align: center;
+            padding: 40px 0 30px;
+        }
+        
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .form-control {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .result-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+        
+        .result-value {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            word-break: break-all;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .result-value:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .qr-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .qr-code {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        
+        .btn-success {
+            background: var(--success-gradient);
+            border: none;
+            border-radius: 8px;
+            margin: 5px;
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            margin: 5px;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+        
+        .alert {
+            border: none;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.1) !important;
+            backdrop-filter: blur(10px);
+        }
+        
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+        
+        .nav-link:hover {
+            color: white !important;
+        }
+        
+        .advanced-options {
+            background: #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+        
+        .toggle-advanced {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .toggle-advanced:hover {
+            color: #764ba2;
+        }
+        
+        .copy-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-link"></i> URL Shortener Pro
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/dashboard">
+                    <i class="fas fa-chart-bar"></i> Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="main-container">
+                    <!-- Hero Section -->
+                    <div class="hero-section">
+                        <h1 class="hero-title">
+                            <i class="fas fa-link"></i> URL Shortener Pro
+                        </h1>
+                        <p class="hero-subtitle">
+                            Transform long URLs into short, trackable links with QR codes and analytics
+                        </p>
+                    </div>
+                    
+                    <!-- Error Alert -->
+                    <div th:if="${error}" class="alert alert-danger" role="alert">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span th:text="${error}"></span>
+                    </div>
+                    
+                    <!-- URL Shortening Form -->
+                    <form th:action="@{/shorten}" method="post" th:object="${request}" class="form-section">
+                        <div class="mb-3">
+                            <label for="url" class="form-label">
+                                <i class="fas fa-globe"></i> Enter URL to shorten *
+                            </label>
+                            <input 
+                                type="url" 
+                                class="form-control" 
+                                id="url" 
+                                name="url" 
+                                th:field="*{url}"
+                                placeholder="https://example.com/very/long/url/that/needs/shortening"
+                                required>
+                            <div th:if="${#fields.hasErrors('url')}" class="text-danger mt-1">
+                                <small th:errors="*{url}"></small>
+                            </div>
+                        </div>
+                        
+                        <!-- Advanced Options -->
+                        <div class="text-center">
+                            <a href="#" class="toggle-advanced" onclick="toggleAdvanced(); return false;">
+                                <i class="fas fa-cog"></i> Show Advanced Options
+                            </a>
+                        </div>
+                        
+                        <div id="advancedOptions" class="advanced-options" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="customAlias" class="form-label">
+                                        <i class="fas fa-edit"></i> Custom Alias (Optional)
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        class="form-control" 
+                                        id="customAlias" 
+                                        name="customAlias" 
+                                        th:field="*{customAlias}"
+                                        placeholder="my-custom-link"
+                                        pattern="^[a-zA-Z0-9_-]*$">
+                                    <small class="form-text text-muted">
+                                        Leave empty for auto-generated. Use only letters, numbers, hyphens, and underscores.
+                                    </small>
+                                    <div th:if="${#fields.hasErrors('customAlias')}" class="text-danger mt-1">
+                                        <small th:errors="*{customAlias}"></small>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="expirationHours" class="form-label">
+                                        <i class="fas fa-clock"></i> Expires After (Hours)
+                                    </label>
+                                    <select class="form-control" id="expirationHours" name="expirationHours" th:field="*{expirationHours}">
+                                        <option value="24">Default (24 Hours)</option>
+                                        <option value="1">1 Hour</option>
+                                        <option value="24">1 Day</option>
+                                        <option value="168">1 Week</option>
+                                        <option value="720">1 Month</option>
+                                        <option value="8760">1 Year</option>
+                                    </select>
+                                    <small class="form-text text-muted">
+                                        Links expire automatically after the default period unless you choose a different duration.
+                                    </small>
+                                    <div th:if="${#fields.hasErrors('expirationHours')}" class="text-danger mt-1">
+                                        <small th:errors="*{expirationHours}"></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-compress"></i> Shorten URL
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Result Section -->
+                    <div th:if="${response != null}" class="result-section">
+                        <div class="result-title">
+                            <i class="fas fa-check-circle"></i> URL Successfully Shortened!
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="result-item">
+                                    <div class="result-label">
+                                        <i class="fas fa-link"></i> Short URL
+                                    </div>
+                                    <div class="result-value" 
+                                         th:text="${response.shortUrl}" 
+                                         onclick="copyToClipboard(this.textContent)">
+                                    </div>
+                                </div>
+                                
+                                <div class="result-item">
+                                    <div class="result-label">
+                                        <i class="fas fa-globe"></i> Original URL
+                                    </div>
+                                    <div class="result-value" th:text="${response.originalUrl}"></div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="result-item">
+                                            <div class="result-label">
+                                                <i class="fas fa-code"></i> Short Code
+                                            </div>
+                                            <div class="result-value" th:text="${response.shortCode}"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="result-item">
+                                            <div class="result-label">
+                                                <i class="fas fa-mouse-pointer"></i> Click Count
+                                            </div>
+                                            <div class="result-value" th:text="${response.clickCount}"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div th:if="${response.expiresAt != null}" class="result-item">
+                                    <div class="result-label">
+                                        <i class="fas fa-clock"></i> Expires At
+                                    </div>
+                                    <div class="result-value" th:text="${#temporals.format(response.expiresAt, 'MMM dd, yyyy HH:mm')}"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="qr-section">
+                                    <div class="result-label">
+                                        <i class="fas fa-qrcode"></i> QR Code
+                                    </div>
+                                    <div class="qr-code">
+                                        <img th:src="${response.qrCodeDataUrl}" alt="QR Code" style="width: 150px; height: 150px;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <button class="btn btn-success" onclick="copyToClipboard(document.querySelector('.result-value').textContent)">
+                                <i class="fas fa-copy"></i> Copy Short URL
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetForm()">
+                                <i class="fas fa-plus"></i> Shorten Another
+                            </button>
+                            <a th:href="@{'/analytics/' + ${response.shortCode}}" class="btn btn-secondary">
+                                <i class="fas fa-chart-line"></i> View Analytics
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Copy Success Message -->
+    <div id="copyMessage" class="copy-message" style="display: none;">
+        <div class="alert alert-success">
+            <i class="fas fa-check"></i> Copied to clipboard!
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleAdvanced() {
+            const options = document.getElementById('advancedOptions');
+            const toggle = document.querySelector('.toggle-advanced');
+            
+            if (options.style.display === 'none') {
+                options.style.display = 'block';
+                toggle.innerHTML = '<i class="fas fa-times"></i> Hide Advanced Options';
+            } else {
+                options.style.display = 'none';
+                toggle.innerHTML = '<i class="fas fa-cog"></i> Show Advanced Options';
+            }
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                showCopyMessage();
+            }).catch(function(err) {
+                console.error('Failed to copy:', err);
+                // Fallback method
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showCopyMessage();
+            });
+        }
+        
+        function showCopyMessage() {
+            const message = document.getElementById('copyMessage');
+            message.style.display = 'block';
+            setTimeout(function() {
+                message.style.display = 'none';
+            }, 3000);
+        }
+        
+        function resetForm() {
+            document.querySelector('form').reset();
+            const resultSection = document.querySelector('.result-section');
+            if (resultSection) {
+                resultSection.style.display = 'none';
+            }
+            document.getElementById('url').focus();
+        }
+        
+        // Auto-focus on URL input
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('url').focus();
+        });
+    </script>
+</body>
+</html>
+
