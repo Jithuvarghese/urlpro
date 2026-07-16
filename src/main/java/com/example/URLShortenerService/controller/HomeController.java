@@ -5,6 +5,7 @@ import com.example.URLShortenerService.model.ShortenUrlRequest;
 import com.example.URLShortenerService.model.ShortenUrlResponse;
 import com.example.URLShortenerService.service.AnalyticsService;
 import com.example.URLShortenerService.service.QRCodeService;
+import com.example.URLShortenerService.service.RateLimiterService;
 import com.example.URLShortenerService.service.UrlShortenerService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -30,17 +31,20 @@ public class HomeController {
     private final UrlShortenerService urlShortenerService;
     private final QRCodeService qrCodeService;
     private final AnalyticsService analyticsService;
+    private final RateLimiterService rateLimiterService;
     private final int defaultExpirationHours;
     private final String publicBaseUrl;
 
     public HomeController(UrlShortenerService urlShortenerService,
                           QRCodeService qrCodeService,
                           AnalyticsService analyticsService,
+                          RateLimiterService rateLimiterService,
                           @Value("${app.default-expiration-hours:24}") int defaultExpirationHours,
                           @Value("${app.public-base-url:}") String publicBaseUrl) {
         this.urlShortenerService = urlShortenerService;
         this.qrCodeService = qrCodeService;
         this.analyticsService = analyticsService;
+        this.rateLimiterService = rateLimiterService;
         this.defaultExpirationHours = defaultExpirationHours;
         this.publicBaseUrl = publicBaseUrl;
     }
@@ -59,6 +63,15 @@ public class HomeController {
                              Model model,
                              HttpServletRequest httpRequest) {
         if (bindingResult.hasErrors()) {
+            return "index";
+        }
+
+        String clientIp = getClientIp(httpRequest);
+        if (!rateLimiterService.tryConsume(clientIp)) {
+            model.addAttribute("error", "Too many requests. Please wait a moment before shortening another URL.");
+            ShortenUrlRequest resetRequest = new ShortenUrlRequest();
+            resetRequest.setExpirationHours(defaultExpirationHours);
+            model.addAttribute("request", resetRequest);
             return "index";
         }
 
@@ -159,6 +172,18 @@ public class HomeController {
     public String deleteShortUrl(@PathVariable String shortCode) {
         urlShortenerService.deleteShortUrl(shortCode);
         return "redirect:/dashboard";
+    }
+
+    private String getClientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) {
+            return realIp;
+        }
+        return request.getRemoteAddr();
     }
 
     private String getBaseUrl(HttpServletRequest request) {

@@ -26,4 +26,6 @@ public interface ClickAnalyticsRepository extends JpaRepository<ClickAnalytics, 
 
     @Query("SELECT c.country, COUNT(c) as count FROM ClickAnalytics c WHERE c.shortUrl = :shortUrl AND c.country IS NOT NULL GROUP BY c.country ORDER BY count DESC")
     List<Object[]> findClicksByCountryForShortUrl(@Param("shortUrl") ShortUrl shortUrl);
+
+    void deleteByShortUrl(ShortUrl shortUrl);
 }
